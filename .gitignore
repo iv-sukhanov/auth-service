@@ -1,3 +1,19 @@
 .planning
 CLAUDE.md
 .claude
+
+# Environment secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
