@@ -23,10 +23,10 @@
 - Phase 2: Core Authentication (10 requirements) — PLANNED (4 plans, 3 waves)
 - Phase 3: Rate Limiting & Hardening (5 requirements)
 
-**Progress:** 5/20 requirements satisfied (INFRA-01..05) — Phase 2 plan 02-02 complete (auth service layer + JWT bearer dependency). AUTH-01..AUTH-10 satisfy once router wires endpoints (02-03).
+**Progress:** 5/20 requirements satisfied (INFRA-01..05) — Phase 2 plan 02-03 complete (auth router + main.py mount). AUTH-01..AUTH-10 fully wired through router; satisfy after end-to-end verification (02-04).
 
 ```
-[==========                                         ] 25% (5/20 requirements, auth logic done — router pending)
+[==============                                     ] 28% (5/20 requirements, router wired — e2e verification pending)
 ```
 
 ---
@@ -56,6 +56,7 @@
 | Schema exclusively managed by Alembic | No metadata.create_all() anywhere; INFRA-01 requirement enforced (T-02-03) | Confirmed (01-02) |
 | COARSE granularity (3 phases) | Natural grouping: INFRA → AUTH → RATE; aligns with research | Confirmed |
 | Argon2id RFC_9106_LOW_MEMORY | Proposed in research; benchmarked at startup to 40-100ms; confirmed passing on dev hardware | Confirmed (01-03) |
+| prefix="/auth" set in include_router (not in APIRouter) | Router reusable; prefix is a deployment detail | Confirmed (02-03) |
 | Redis sliding-window rate limiting | Prevents boundary-burst attacks; Lua script atomicity needed | TBD Implementation |
 | TOTP with constant-time comparison | Prevents timing attacks; uses `hmac.compare_digest(str(is_valid), str(True))` | Confirmed (02-02) |
 | Two-step login pattern | Temporal separation reduces session hijack window; session token deleted on TOTP success | Confirmed (02-02) |
@@ -94,9 +95,9 @@
 
 ## Session Continuity
 
-Last session: 2026-05-11 (02-02 executed)
-Stopped at: Phase 2 plan 02-02 complete — auth service layer (service.py) and JWT bearer dependency (dependencies.py) implemented.
-Resume file: .planning/phases/02-core-authentication/02-02-SUMMARY.md
+Last session: 2026-05-11 (02-03 executed)
+Stopped at: Phase 2 plan 02-03 complete — auth router (router.py) created with all 6 routes and mounted in main.py at /auth prefix.
+Resume file: .planning/phases/02-core-authentication/02-03-SUMMARY.md
 
 ### Team Context
 
@@ -118,8 +119,9 @@ This is a 5-person university group project:
 5. ~~Run `/gsd-plan-phase 2`~~ ✓ Done — 4 plans, 3 waves, verified (2026-05-11)
 6. ~~Run `/gsd-execute-phase 2` plan 02-01~~ ✓ Done — JWT config fields in Settings, all 10 Pydantic auth schemas
 7. ~~Run `/gsd-execute-phase 2` plan 02-02~~ ✓ Done — auth service layer (service.py) + JWT bearer dependency (dependencies.py)
-8. **Run `/gsd-execute-phase 2` plan 02-03** — Auth router with all 6 routes + mount in main.py
-7. After Phase 2 completion, run `/gsd-plan-phase 3` for rate limiting
+8. ~~Run `/gsd-execute-phase 2` plan 02-03~~ ✓ Done — auth router (router.py) with 6 routes + mounted in main.py at /auth prefix
+9. **Run `/gsd-execute-phase 2` plan 02-04** — qrcode dependency install + end-to-end verification of all 10 AUTH requirements
+10. After Phase 2 completion, run `/gsd-plan-phase 3` for rate limiting
 
 ### Known Blockers
 

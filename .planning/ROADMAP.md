@@ -69,7 +69,7 @@ Plans:
 - [x] 02-02-PLAN.md — Authentication service layer (service.py) + JWT bearer dependency (dependencies.py)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 02-03-PLAN.md — Auth router with all 6 routes + mount router in main.py
+- [x] 02-03-PLAN.md — Auth router with all 6 routes + mount router in main.py
 - [ ] 02-04-PLAN.md — qrcode dependency install + end-to-end manual verification of all 10 AUTH requirements
 
 **Cross-cutting constraints:**
@@ -103,7 +103,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure | 3/3 | Complete | 2026-05-10 |
-| 2. Core Authentication | 2/4 | In progress | - |
+| 2. Core Authentication | 3/4 | In progress | - |
 | 3. Rate Limiting & Hardening | 0/5 | Not started | - |
 
 ---
