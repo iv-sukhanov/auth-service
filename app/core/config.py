@@ -4,8 +4,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Application settings loaded from environment variables / .env file.
 
-    Phase 1 fields only (D-12). JWT_SECRET_KEY, ALGORITHM, and TOTP fields
-    will be added in Phase 2.
+    Phase 1 fields (DATABASE_URL, REDIS_URL) plus Phase 2 JWT fields
+    (JWT_SECRET_KEY, JWT_ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS).
     """
 
     model_config = SettingsConfigDict(
@@ -19,6 +19,12 @@ class Settings(BaseSettings):
 
     # Cache (Redis sync client)
     REDIS_URL: str
+
+    # JWT configuration (D-07, Phase 2)
+    JWT_SECRET_KEY: str  # Required; no default; must be set in .env
+    JWT_ALGORITHM: str = "HS256"  # D-06: HS256 only — never derive from token header
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15  # D-05: 15 min access token TTL
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7  # D-07: 7 day refresh token TTL
 
 
 # Module-level singleton (D-10). Import as:
