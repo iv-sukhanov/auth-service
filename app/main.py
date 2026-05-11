@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.auth.router import router as auth_router
 from app.core.config import settings
 from app.core.dependencies import get_db, get_redis
 from app.db.session import engine
@@ -75,6 +76,8 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.include_router(auth_router, prefix="/auth")
 
 
 @app.get("/health")
