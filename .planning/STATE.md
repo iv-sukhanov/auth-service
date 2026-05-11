@@ -23,10 +23,10 @@
 - Phase 2: Core Authentication (10 requirements) — PLANNED (4 plans, 3 waves)
 - Phase 3: Rate Limiting & Hardening (5 requirements)
 
-**Progress:** 5/20 requirements satisfied (INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05) — Phase 2 plan 02-01 complete (JWT config + auth schemas; no auth logic yet)
+**Progress:** 5/20 requirements satisfied (INFRA-01..05) — Phase 2 plan 02-02 complete (auth service layer + JWT bearer dependency). AUTH-01..AUTH-10 satisfy once router wires endpoints (02-03).
 
 ```
-[==========                                         ] 25% (5/20 requirements)
+[==========                                         ] 25% (5/20 requirements, auth logic done — router pending)
 ```
 
 ---
@@ -57,8 +57,10 @@
 | COARSE granularity (3 phases) | Natural grouping: INFRA → AUTH → RATE; aligns with research | Confirmed |
 | Argon2id RFC_9106_LOW_MEMORY | Proposed in research; benchmarked at startup to 40-100ms; confirmed passing on dev hardware | Confirmed (01-03) |
 | Redis sliding-window rate limiting | Prevents boundary-burst attacks; Lua script atomicity needed | TBD Implementation |
-| TOTP with constant-time comparison | Prevents timing attacks; uses `hmac.compare_digest()` | TBD Implementation |
-| Two-step login pattern | Temporal separation reduces session hijack window | TBD Implementation |
+| TOTP with constant-time comparison | Prevents timing attacks; uses `hmac.compare_digest(str(is_valid), str(True))` | Confirmed (02-02) |
+| Two-step login pattern | Temporal separation reduces session hijack window; session token deleted on TOTP success | Confirmed (02-02) |
+| TOTP replay key set before JWT issuance | Prevents retry-with-same-code even if token issuance fails (Pitfall 6) | Confirmed (02-02) |
+| qrcode[pil] added as dependency | Required for QR code PNG generation in register_user; not in original pyproject.toml | Confirmed (02-02) |
 | email-validator added as pydantic[email] extra | Required for EmailStr in auth schemas; declared in pyproject.toml | Confirmed (02-01) |
 
 ### Key Constraints
@@ -92,9 +94,9 @@
 
 ## Session Continuity
 
-Last session: 2026-05-11
-Stopped at: Phase 2 plan 02-01 complete — JWT Settings extended, all 10 auth schemas defined.
-Resume file: .planning/phases/02-core-authentication/02-01-SUMMARY.md
+Last session: 2026-05-11 (02-02 executed)
+Stopped at: Phase 2 plan 02-02 complete — auth service layer (service.py) and JWT bearer dependency (dependencies.py) implemented.
+Resume file: .planning/phases/02-core-authentication/02-02-SUMMARY.md
 
 ### Team Context
 
@@ -115,7 +117,8 @@ This is a 5-person university group project:
 4. ~~Execute 01-03~~ ✓ Done — FastAPI lifespan, Argon2 benchmark, Redis init, DI, /health endpoint
 5. ~~Run `/gsd-plan-phase 2`~~ ✓ Done — 4 plans, 3 waves, verified (2026-05-11)
 6. ~~Run `/gsd-execute-phase 2` plan 02-01~~ ✓ Done — JWT config fields in Settings, all 10 Pydantic auth schemas
-7. **Run `/gsd-execute-phase 2` plan 02-02** — Authentication service layer + JWT bearer dependency
+7. ~~Run `/gsd-execute-phase 2` plan 02-02~~ ✓ Done — auth service layer (service.py) + JWT bearer dependency (dependencies.py)
+8. **Run `/gsd-execute-phase 2` plan 02-03** — Auth router with all 6 routes + mount in main.py
 7. After Phase 2 completion, run `/gsd-plan-phase 3` for rate limiting
 
 ### Known Blockers

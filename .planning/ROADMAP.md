@@ -66,7 +66,7 @@ Plans:
 - [x] 02-01-PLAN.md — Config extension (JWT settings) + Pydantic schemas for all auth endpoints
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md — Authentication service layer (service.py) + JWT bearer dependency (dependencies.py)
+- [x] 02-02-PLAN.md — Authentication service layer (service.py) + JWT bearer dependency (dependencies.py)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-03-PLAN.md — Auth router with all 6 routes + mount router in main.py
@@ -103,7 +103,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure | 3/3 | Complete | 2026-05-10 |
-| 2. Core Authentication | 1/4 | In progress | - |
+| 2. Core Authentication | 2/4 | In progress | - |
 | 3. Rate Limiting & Hardening | 0/5 | Not started | - |
 
 ---
