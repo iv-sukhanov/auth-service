@@ -27,8 +27,7 @@ def get_current_user(
       never reveal why the token was rejected (AUTH-10).
 
     Raises:
-        HTTPException 401: Token missing, invalid, tampered, or expired.
-        HTTPException 404: User ID from token not found in database.
+        HTTPException 401: Token missing, invalid, tampered, expired, or references deleted user.
     """
     token = credentials.credentials
 
@@ -39,12 +38,10 @@ def get_current_user(
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],  # ["HS256"]
         )
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token has expired",
-        )
-    except jwt.InvalidTokenError:
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
+        # WR-01 fix: both expired and invalid tokens return the same detail string.
+        # Differentiating the two error cases in the response is an information
+        # leak — an attacker could distinguish expired tokens from forged ones.
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid token",
@@ -66,12 +63,15 @@ def get_current_user(
             detail="Invalid token",
         )
 
-    # Query database — return 404 if user was deleted after token issuance
+    # CR-03 fix: return 401 (not 404) when the token's user no longer exists.
+    # A 404 reveals the token was cryptographically valid (server decoded and
+    # looked up the user). 401 "Invalid token" is indistinguishable from any
+    # other token rejection path.
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token",
         )
 
     return user
