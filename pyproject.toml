@@ -10,6 +10,7 @@ dependencies = [
     "redis==7.4.0",
     "argon2-cffi==25.1.0",
     "pydantic-settings==2.14.1",
+    "pydantic[email]",
     "python-dotenv==1.2.2",
     # Phase 2 additions (declared now, implemented in Phase 2):
     "pyjwt==2.12.1",
