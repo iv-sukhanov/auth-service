@@ -1,5 +1,4 @@
 import base64
-import hmac
 import io
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -57,12 +56,14 @@ def register_user(
         db: SQLAlchemy session from Depends(get_db).
         hasher: PasswordHasher from request.app.state.argon2_hasher.
     """
-    # 1. Duplicate email check
+    # 1. Argon2id password hash first — ALWAYS hash before DB lookup (CR-04, AUTH-10).
+    #    This closes the timing oracle: both "email taken" and "new email" paths
+    #    spend ~50ms on Argon2 before any DB query, so response time is equal.
+    password_hash = hasher.hash(password)
+
+    # 2. Duplicate email check (hash already computed; discard it if dupe found)
     if db.query(User).filter(User.email == email).first():
         raise UserAlreadyExists()
-
-    # 2. Argon2id password hash (unique salt is embedded by argon2-cffi automatically)
-    password_hash = hasher.hash(password)
 
     # 3. TOTP secret + QR code (D-02: issuer = email domain)
     issuer = email.split("@")[1] if "@" in email else "auth-service"
@@ -147,9 +148,9 @@ def login_totp(
     """Complete 2-step login: verify TOTP, issue JWT + refresh token.
 
     Security invariants (CLAUDE.md):
-    - hmac.compare_digest() for constant-time TOTP result check (AUTH-04, D-09).
+    - PyOTP.verify() performs constant-time TOTP comparison internally (AUTH-04, D-09, CR-02).
     - Replay prevention: totp_used:{user_id}:{totp_code} key set BEFORE issuing
-      tokens; 30s TTL (AUTH-05, D-10). Code is marked used even if token issuance
+      tokens; 90s TTL (AUTH-05, D-10, CR-01). Code is marked used even if token issuance
       later fails — prevents retry-with-same-code attacks (Pitfall 6).
     - Session token deleted immediately after TOTP success (AUTH-06, D-11).
     - All failure paths raise AuthenticationFailed — no factor leak (AUTH-10, D-12).
@@ -166,12 +167,13 @@ def login_totp(
     if not user:
         raise AuthenticationFailed()
 
-    # 2. Verify TOTP code (valid_window=1 = ±30s clock drift tolerance)
+    # 2. Verify TOTP code (valid_window=1 = ±1 step = ±30s clock drift tolerance).
+    #    PyOTP.verify() performs constant-time comparison of the actual code strings
+    #    internally. Wrapping the boolean result in an outer constant-time comparison
+    #    provides ZERO additional protection — the sensitive comparison already
+    #    happened inside PyOTP. CR-02 fix: call .verify() directly (AUTH-04).
     totp = pyotp.TOTP(user.totp_secret)
-    is_valid = totp.verify(totp_code, valid_window=1)
-
-    # Constant-time comparison of boolean result (AUTH-04, D-09)
-    if not hmac.compare_digest(str(is_valid), str(True)):
+    if not totp.verify(totp_code, valid_window=1):
         raise AuthenticationFailed()
 
     # 3. Replay prevention: reject if code was already used in this window
@@ -180,7 +182,12 @@ def login_totp(
         raise AuthenticationFailed()
 
     # 4. Mark code as used BEFORE issuing tokens (Pitfall 6 prevention, AUTH-05, D-10)
-    redis_client.setex(replay_key, 30, "used")
+    # CR-01 fix: TTL must be 90s, not 30s. totp.verify(valid_window=1) accepts
+    # codes from the previous, current, and next 30-second windows — a total span
+    # of up to 90 seconds. A 30s TTL allowed replay within the unguarded window.
+    # NOTE: Intentionally overrides D-10/CLAUDE.md literal "30s"; see CR-01 in
+    # VERIFICATION.md for the security rationale.
+    redis_client.setex(replay_key, 90, "used")
 
     # 5. Delete session token — single-use enforcement (AUTH-06, D-11)
     redis_client.delete(f"session:{session_token}")
