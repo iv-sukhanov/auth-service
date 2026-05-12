@@ -1,7 +1,7 @@
 # Project State: Secure Authentication Service
 
-**Last Updated:** 2026-05-11  
-**Current Phase:** Phase 2: Core Authentication — 4 plans ready to execute  
+**Last Updated:** 2026-05-12  
+**Current Phase:** Phase 3: Rate Limiting & Hardening — ready to execute  
 **Milestone:** v1 Feature Delivery
 
 ---
@@ -16,17 +16,17 @@
 
 ## Current Position
 
-**Status:** Phase 2 planned — 4 plans verified, ready to execute (Wave 1 → Wave 2 → Wave 3).
+**Status:** Phase 2 COMPLETE — 5 plans executed and verified. Phase 3 PLANNED — 2 plans, 2 waves, verified. Ready to execute.
 
 **Roadmap Structure:**
 - Phase 1: Infrastructure (5 requirements) — COMPLETE
-- Phase 2: Core Authentication (10 requirements) — PLANNED (4 plans, 3 waves)
-- Phase 3: Rate Limiting & Hardening (5 requirements)
+- Phase 2: Core Authentication (10 requirements) — COMPLETE (5 plans, 4 waves; all security bugs closed)
+- Phase 3: Rate Limiting & Hardening (5 requirements) — NOT STARTED
 
-**Progress:** 5/20 requirements satisfied (INFRA-01..05) — Phase 2 plan 02-03 complete (auth router + main.py mount). AUTH-01..AUTH-10 fully wired through router; satisfy after end-to-end verification (02-04).
+**Progress:** 15/20 requirements satisfied (INFRA-01..05 + AUTH-01..AUTH-10 all verified). RATE-01..RATE-05 planned.
 
 ```
-[==============                                     ] 28% (5/20 requirements, router wired — e2e verification pending)
+[===============================                    ] 75% (15/20 requirements, Phase 2 verified)
 ```
 
 ---
@@ -95,9 +95,9 @@
 
 ## Session Continuity
 
-Last session: 2026-05-11 (02-03 executed)
-Stopped at: Phase 2 plan 02-03 complete — auth router (router.py) created with all 6 routes and mounted in main.py at /auth prefix.
-Resume file: .planning/phases/02-core-authentication/02-03-SUMMARY.md
+Last session: 2026-05-11 (02-05 executed — Phase 2 complete)
+Stopped at: Phase 2 fully verified (8/8 success criteria). All 5 security bugs (CR-01..CR-04, WR-01) closed in plan 02-05.
+Resume file: .planning/phases/02-core-authentication/02-VERIFICATION.md
 
 ### Team Context
 
@@ -116,12 +116,10 @@ This is a 5-person university group project:
 2. ~~Run `/gsd-execute-phase 1` plan 01-01~~ ✓ Done — pyproject.toml, directory skeleton, Settings singleton
 3. ~~Execute 01-02~~ ✓ Done — SQLAlchemy engine (WAL mode), User model, Alembic + migration, auth.db created
 4. ~~Execute 01-03~~ ✓ Done — FastAPI lifespan, Argon2 benchmark, Redis init, DI, /health endpoint
-5. ~~Run `/gsd-plan-phase 2`~~ ✓ Done — 4 plans, 3 waves, verified (2026-05-11)
-6. ~~Run `/gsd-execute-phase 2` plan 02-01~~ ✓ Done — JWT config fields in Settings, all 10 Pydantic auth schemas
-7. ~~Run `/gsd-execute-phase 2` plan 02-02~~ ✓ Done — auth service layer (service.py) + JWT bearer dependency (dependencies.py)
-8. ~~Run `/gsd-execute-phase 2` plan 02-03~~ ✓ Done — auth router (router.py) with 6 routes + mounted in main.py at /auth prefix
-9. **Run `/gsd-execute-phase 2` plan 02-04** — qrcode dependency install + end-to-end verification of all 10 AUTH requirements
-10. After Phase 2 completion, run `/gsd-plan-phase 3` for rate limiting
+5. ~~Run `/gsd-plan-phase 2`~~ ✓ Done — 5 plans, 4 waves, verified (2026-05-11)
+6. ~~Run `/gsd-execute-phase 2`~~ ✓ Done — all 5 plans complete, 8/8 success criteria verified, 5 security bugs closed
+7. ~~Run `/gsd-plan-phase 3`~~ ✓ Done — 2 plans, 2 waves, verified (2026-05-12)
+8. **Run `/gsd-execute-phase 3`** — execute Phase 3: Rate Limiting & Hardening
 
 ### Known Blockers
 
