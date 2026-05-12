@@ -1,37 +1,38 @@
 {
   "version": "1.0",
-  "timestamp": "2026-05-11T00:00:00Z",
-  "phase": "2",
-  "phase_name": "Core Authentication",
-  "phase_dir": ".planning/phases/02-core-authentication",
-  "plan": 4,
-  "task": 2,
-  "total_tasks": 2,
+  "timestamp": "2026-05-12",
+  "phase": "3",
+  "phase_name": "Rate Limiting & Hardening",
+  "phase_dir": ".planning/phases/03-rate-limiting-hardening",
+  "plan": 2,
+  "task": "plan-checker-rerun",
+  "total_tasks": "plan-phase-workflow-steps-10-to-14",
   "status": "paused",
   "completed_tasks": [
-    {"id": 1, "name": "02-01 Task 1: Extend Settings with JWT fields + update .env.example", "status": "done", "commit": "d54c529"},
-    {"id": 2, "name": "02-01 Task 2: Create app/auth/schemas.py with 10 Pydantic models", "status": "done", "commit": "e206b07"},
-    {"id": 3, "name": "02-02 Task 1: Create app/auth/service.py (5 auth functions)", "status": "done", "commit": "c3cccbb"},
-    {"id": 4, "name": "02-02 Task 2: Create app/auth/dependencies.py (get_current_user JWT bearer)", "status": "done", "commit": "4dbedfb"},
-    {"id": 5, "name": "02-03 Task 1: Create app/auth/router.py with 6 routes", "status": "done", "commit": "ffdef7e"},
-    {"id": 6, "name": "02-03 Task 2: Mount auth router in app/main.py at /auth prefix", "status": "done", "commit": "5a926a8"},
-    {"id": 7, "name": "02-04 Task 1: Pin qrcode[pil]==8.2 in pyproject.toml", "status": "done", "commit": "9ccb44b"},
-    {"id": 8, "name": "02-04 Task 2: Human E2E verification of all 10 AUTH requirements", "status": "done", "commit": "8978c15"}
+    {"id": 1, "name": "Research — gsd-phase-researcher", "status": "done", "commit": "n/a — writes file directly"},
+    {"id": 2, "name": "Pattern mapping — gsd-pattern-mapper", "status": "done", "commit": "n/a — writes file directly"},
+    {"id": 3, "name": "Initial planning — gsd-planner (2 plans, 2 waves)", "status": "done", "commit": "7fb86eb"},
+    {"id": 4, "name": "Plan checker initial run — 1 blocker + 2 warnings found", "status": "done", "commit": "n/a"},
+    {"id": 5, "name": "Revision pass — gsd-planner (all 3 issues addressed)", "status": "done", "commit": "4a8b923"}
   ],
   "remaining_tasks": [
-    {"id": 9, "name": "Code review gate (gsd-code-review on phase 2)", "status": "not_started"},
-    {"id": 10, "name": "Run verifier agent — produce VERIFICATION.md", "status": "not_started"},
-    {"id": 11, "name": "Mark 02-04 complete in ROADMAP.md ([ ] → [x])", "status": "not_started"},
-    {"id": 12, "name": "Update STATE.md to advance to Phase 3 and mark Phase 2 complete", "status": "not_started"}
+    {"id": 6, "name": "Re-run plan checker on revised plans", "status": "not_started"},
+    {"id": 7, "name": "Requirements Coverage Gate — RATE-01..RATE-05", "status": "not_started"},
+    {"id": 8, "name": "Decision Coverage Gate — D-01..D-13 from CONTEXT.md", "status": "not_started"},
+    {"id": 9, "name": "Update STATE.md — record Phase 3 planning complete", "status": "not_started"},
+    {"id": 10, "name": "Annotate ROADMAP.md — Wave 2 blocked on Wave 1", "status": "not_started"},
+    {"id": 11, "name": "Post-planning gap analysis", "status": "not_started"},
+    {"id": 12, "name": "Present final status — offer_next block with /gsd-execute-phase 3", "status": "not_started"}
   ],
   "blockers": [],
   "human_actions_pending": [],
   "decisions": [
-    {"decision": "qrcode[pil] extras kept (PIL required for PNG QR generation in service.py)", "rationale": "service.py uses qrcode.make_image() which requires the Pillow backend", "phase": "2"},
-    {"decision": "pydantic[email] added for EmailStr validator", "rationale": "Wave 1 executor found email-validator missing; added to pyproject.toml", "phase": "2"},
-    {"decision": "Human verified all 10 AUTH requirements via curl E2E testing", "rationale": "User typed 'verified' confirming all AUTH-01 through AUTH-10 pass", "phase": "2"}
+    {"decision": "require_not_rate_limited dependency is IP-only; per-username check is inline in router body", "rationale": "FastAPI body params not accessible in plain Depends() — discovered during research", "phase": "3"},
+    {"decision": "service.py split: check_ip_rate_limit(ip,r) / check_username_rate_limit(email,r) / record_failure(ip,email,r)", "rationale": "Resolves dead-import checker warning; each function reads settings directly via import", "phase": "3"},
+    {"decision": "str(time.time_ns()) as ZADD member — overrides D-11 now_ms member", "rationale": "Prevents same-millisecond collision undercounting per RESEARCH.md Pitfall 2", "phase": "3"},
+    {"decision": "request.client.host if request.client else 'unknown' guard at both extraction sites", "rationale": "ASGI test clients may not set client address", "phase": "3"}
   ],
-  "uncommitted_files": [],
-  "next_action": "Run /gsd-execute-phase 2 — it will detect all 4 SUMMARY.md files, skip executed plans, and proceed to: code review gate → verifier agent → mark phase complete in ROADMAP/STATE",
-  "context_notes": "All 4 Phase 2 plans fully executed. All SUMMARY.md files committed. User confirmed 'verified' for all 10 AUTH checks (AUTH-01 through AUTH-10). The execute-phase workflow was paused before the code review gate and verifier steps. ROADMAP.md still shows 02-04 as unchecked ([ ]) — needs to be marked [x] during phase completion. No uncommitted changes."
+  "uncommitted_files": [".planning/STATE.md — pre-existing modification not from this session"],
+  "next_action": "Re-run plan checker (gsd-plan-checker) on revised 03-01-PLAN.md and 03-02-PLAN.md — expect VERIFICATION PASSED. Then complete plan-phase steps 13-14.",
+  "context_notes": "Plan-phase 3 workflow interrupted after revision pass. Both plans committed at 4a8b923. Revision fixed: (1) RESEARCH.md Open Questions marked RESOLVED, (2) dead import resolved by splitting service into 3 focused functions, (3) D-11 deviation note added. Critical design insight: FastAPI body params inaccessible in plain dependencies — service needed to split into focused per-IP and per-username functions."
 }
