@@ -11,7 +11,7 @@
 
 - [x] **Phase 1: Infrastructure** - Database, Redis, FastAPI skeleton, and health check (no auth logic)
 - [x] **Phase 2: Core Authentication** - User registration, two-step login, tokens, and security hardening
-- [ ] **Phase 3: Rate Limiting & Hardening** - Abuse mitigation via IP and account-based rate limiting
+- [x] **Phase 3: Rate Limiting & Hardening** - Abuse mitigation via IP and account-based rate limiting
 
 ---
 
@@ -94,17 +94,17 @@ Plans:
 1. Failed login attempts are tracked per IP address in Redis using a sliding-window sorted set (5 attempts per 60-second window configured by environment variables)
 2. Failed login attempts are tracked per username in Redis using a sliding-window sorted set (5 attempts per 60-second window configured by environment variables)
 3. Requests exceeding either threshold receive a `429 Too Many Requests` response with a `Retry-After` header, blocking further login attempts until the window resets
-4. Client IP is extracted safely: if `TRUSTED_PROXIES` environment variable is configured, `X-Forwarded-For` is validated against the list; otherwise the direct connection IP is used
+4. Client IP is extracted safely using the direct connection IP (`request.client.host`). TRUSTED_PROXIES / X-Forwarded-For scoped out for demo deployment (D-08: local/university server, no reverse proxy)
 5. Rate limit thresholds and window duration are fully configurable via environment variables, allowing demo customization without code changes
 
 **Plans:** 2 plans
 
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — Settings extension (RATE_LIMIT_*) + app/rate_limit/service.py + app/rate_limit/dependencies.py
+- [x] 03-01-PLAN.md — Settings extension (RATE_LIMIT_*) + app/rate_limit/service.py + app/rate_limit/dependencies.py
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Router integration: inject dependency + inline username check + record_failure() + .env updates + verification checkpoint
+- [x] 03-02-PLAN.md — Router integration: inject dependency + inline username check + record_failure() + .env updates + verification checkpoint
 
 ---
 
@@ -114,7 +114,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Infrastructure | 3/3 | Complete | 2026-05-10 |
 | 2. Core Authentication | 5/5 | Complete | 2026-05-11 |
-| 3. Rate Limiting & Hardening | 0/2 | Not started | - |
+| 3. Rate Limiting & Hardening | 2/2 | Complete | 2026-05-12 |
 
 ---
 
