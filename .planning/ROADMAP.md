@@ -10,7 +10,7 @@
 ## Phases
 
 - [x] **Phase 1: Infrastructure** - Database, Redis, FastAPI skeleton, and health check (no auth logic)
-- [ ] **Phase 2: Core Authentication** - User registration, two-step login, tokens, and security hardening
+- [x] **Phase 2: Core Authentication** - User registration, two-step login, tokens, and security hardening
 - [ ] **Phase 3: Rate Limiting & Hardening** - Abuse mitigation via IP and account-based rate limiting
 
 ---
@@ -59,7 +59,7 @@ Plans:
 7. All authentication error responses use generic messages that do not reveal whether an email exists or which factor failed
 8. User can retrieve their profile via `GET /auth/me` with a valid JWT in the Authorization header
 
-**Plans:** 4 plans
+**Plans:** 5 plans
 
 Plans:
 **Wave 1**
@@ -70,7 +70,10 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 02-03-PLAN.md — Auth router with all 6 routes + mount router in main.py
-- [ ] 02-04-PLAN.md — qrcode dependency install + end-to-end manual verification of all 10 AUTH requirements
+- [x] 02-04-PLAN.md — qrcode dependency install + end-to-end manual verification of all 10 AUTH requirements
+
+**Wave 4** *(gap closure — blocked on Wave 3 completion)*
+- [x] 02-05-PLAN.md — Security gap closure: fix CR-01 (replay TTL), CR-02 (hmac misuse), CR-03 (404→401), CR-04 (timing oracle), WR-01 (JWT error strings)
 
 **Cross-cutting constraints:**
 - All service functions use `app.state.argon2_hasher` (Phase 1 lifespan, RFC_9106_LOW_MEMORY)
@@ -94,7 +97,14 @@ Plans:
 4. Client IP is extracted safely: if `TRUSTED_PROXIES` environment variable is configured, `X-Forwarded-For` is validated against the list; otherwise the direct connection IP is used
 5. Rate limit thresholds and window duration are fully configurable via environment variables, allowing demo customization without code changes
 
-**Plans:** TBD
+**Plans:** 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — Settings extension (RATE_LIMIT_*) + app/rate_limit/service.py + app/rate_limit/dependencies.py
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 03-02-PLAN.md — Router integration: inject dependency + inline username check + record_failure() + .env updates + verification checkpoint
 
 ---
 
@@ -103,8 +113,8 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure | 3/3 | Complete | 2026-05-10 |
-| 2. Core Authentication | 3/4 | In progress | - |
-| 3. Rate Limiting & Hardening | 0/5 | Not started | - |
+| 2. Core Authentication | 5/5 | Complete | 2026-05-11 |
+| 3. Rate Limiting & Hardening | 0/2 | Not started | - |
 
 ---
 
