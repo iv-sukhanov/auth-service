@@ -4,8 +4,11 @@ from sqlalchemy.orm import Session
 
 from app.auth import schemas, service
 from app.auth.dependencies import get_current_user
+from app.core.config import settings
 from app.core.dependencies import get_db, get_redis
 from app.models.user import User
+from app.rate_limit import service as rate_limit_service
+from app.rate_limit.dependencies import require_not_rate_limited
 
 router = APIRouter(tags=["auth"])
 
@@ -58,16 +61,37 @@ def login_password(
     body: schemas.LoginPasswordRequest,
     db: Session = Depends(get_db),
     r: redis.Redis = Depends(get_redis),
+    _: None = Depends(require_not_rate_limited),
 ) -> schemas.LoginPasswordResponse:
     """Initiate login: verify password and return a 256-bit temporary session token.
 
     Both "email not found" and "password incorrect" return the same 401 with
     'Invalid email or password' — prevents email enumeration (AUTH-10, D-12).
+
+    Rate limiting (Phase 3):
+    - Pre-check: require_not_rate_limited dependency checks per-IP sliding window.
+    - Inline: per-username check runs here after body.email is available (D-03).
+    - Recording: record_failure() called in except AuthenticationFailed block.
     """
     hasher = request.app.state.argon2_hasher
+    # D-05: normalize email for rate limit key consistency (prevents case-variation bypass)
+    email_lower: str = body.email.lower()
+    ip: str = request.client.host if request.client else "unknown"
+
+    # Per-username rate limit check — must be inline (body not available in Depends)
+    if rate_limit_service.check_username_rate_limit(
+        email=email_lower,
+        r=r,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed login attempts. Try again later.",
+            headers={"Retry-After": str(settings.RATE_LIMIT_WINDOW_SECONDS)},
+        )
+
     try:
         result = service.login_password(
-            email=body.email,
+            email=email_lower,
             password=body.password,
             db=db,
             redis_client=r,
@@ -75,6 +99,12 @@ def login_password(
         )
         return result
     except service.AuthenticationFailed:
+        # Record failure for both IP and username sorted sets (RATE-01, RATE-02)
+        rate_limit_service.record_failure(
+            ip=ip,
+            email=email_lower,
+            r=r,
+        )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
